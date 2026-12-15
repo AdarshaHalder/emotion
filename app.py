@@ -473,11 +473,6 @@ if face_audio and _keys_ok():
 st.divider()
 st.caption("🤖 AI Voice Companion PoC • Built with Streamlit, OpenAI & ElevenLabs")
 
-# JS fallback: remove the Community Cloud creator/profile badge from the live DOM.
-# st.markdown strips <script>, so we run it from a zero-height component iframe that
-# reaches into the parent document (same-origin) and keeps it hidden across reruns.
-import streamlit.components.v1 as components
-
 # Floating live camera preview (top-right). The script runs in a zero-height iframe and
 # injects the <video> into the parent page so it stays fixed while the page scrolls and
 # keeps the same camera stream across Streamlit reruns.
@@ -534,27 +529,15 @@ components.html(
 components.html(
     """
     <script>
-    const strip = () => {
-      try {
-        const doc = window.parent && window.parent.document;
-        if (!doc) return;
-        const sels = [
-          '[data-testid="stAppViewerBadge"]',
-          '[data-testid="stAppCreatorAvatar"]',
-          '[class*="_profileContainer_"]',
-          '[class*="_profileButton_"]',
-          '[class*="_viewerBadge_"]',
-          '[class*="viewerBadge"]',
-          'a[href*="share.streamlit.io/user"]'
-        ];
-        sels.forEach(s => doc.querySelectorAll(s).forEach(el => {
-          el.style.display = 'none';
-          if (el.parentElement) el.parentElement.style.display = 'none';
-        }));
-      } catch (e) { /* cross-origin: ignore */ }
+    const hideBadge = () => {
+      const doc = window.parent.document;
+      doc.querySelectorAll('a[href*="streamlit.io"]').forEach(el => {
+        el.style.display = 'none';
+      });
     };
-    strip();
-    setInterval(strip, 500);
+
+    hideBadge();
+    setInterval(hideBadge, 1000);
     </script>
     """,
     height=0,
